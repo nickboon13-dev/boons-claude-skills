@@ -1,46 +1,55 @@
 ---
 name: template-brief
-description: "Turns a template's layer export into a short brief with proposed role names, planned variables and a few rules taken from the export, so a buyer or an AI can edit it. Use when asked to 'write a brief for this template', 'rename the layers', 'make this editable by AI', or when given a layer export or layer list of a Framer or similar template. Not for writing site copy, and not when no layer list or export is supplied: then ask for one and write nothing."
+description: "Turns a template's layer export into one brief.md: a per-layer table with new role names, planned variables and types, confidence, and a dry-run edit test, so a buyer or an AI can edit the template. Use when asked to 'write a brief for this template', 'rename the layers', 'make this editable by AI', or when given a layer export or layer list of a Framer or similar template. Not for writing site copy, not for renaming in the design tool, and not when no layer list or export is supplied: then ask for one and write nothing."
 ---
 
 # Template brief
 
-Input: a layer export (JSON) or any layer list. This skill only writes files; it never renames or creates anything in the design tool. State that all names and variables are proposals.
-
+Input: a layer export (JSON) or pasted layer list. Output: one file, `brief.md`, in the current folder. Nothing is renamed in the design tool; all names and variables are proposals.
 ## Steps
-1. **Read the layers.** Print every node as `name | type | text | src` (pages, breakpoints and images included):
-   - `jq -r '.. | objects | select(.name) | [.name, (.type // ""), (.text // ""), (.src // .image // "")] | @tsv' FILE`
-   - No jq: `python3 -c 'import json,sys;w=lambda n:(n.get("name") and print(n["name"],n.get("type",""),n.get("text",""),n.get("src",n.get("image","")),sep="\t"),[w(v) for v in n.values()]) if isinstance(n,dict) else [w(v) for v in n] if isinstance(n,list) else 0;w(json.load(open(sys.argv[1])))' FILE`
-   - A plain list pasted in chat: use it as is. Type `page` (or a top-level name) is a page, not a layer; `Desktop`/`Tablet`/`Phone` are breakpoints.
-2. **Names.** Pattern `<Section> <item n> <part>`, sentence case; parts are only `headline`, `text`, `price`, `label`, `image`, `link` (`Pricing card 1 price`, `Hero headline`). Number items 1.. in reading order. Never `Text 14`.
-   Confidence: high = own text or parent name states the role; medium = only children or position tell it; low = a guess. No basis at all = `UNKNOWN`.
-3. **Variables.** Every text, number and image layer gets `<sectionItem><Part>` in camelCase, marked `planned` (`plan1Price`, `heroHeadline`, `heroImage`). Prices are numbers only; the `$` and thousands separator stay as fixed text next to the variable (state this once). Typed copy is fine as input; list each such layer as `TO-DO: <layer> holds typed <what>`.
-4. **Rules.** Only rules you can point at in the export (same structure in repeated cards, number-like text in price layers), each as `<rule> (unverified; seen in <layer>)`. Max 5. None found: write `None`.
-5. **Test (dry run on the export).** Take 3 buyer changes: change a price, swap an image, edit the headline. For each, name the layer and variable that would change. `Test: PASS (export only, not run in the tool)` if all 3 resolve to a named layer with a variable; otherwise `Test: FAIL (export only)` and list the blocking layer. Run once, no retry.
-6. **Edge cases.** One line each under Known gaps, then go on: no layer names: `Assumption: names invented from text`; breakpoints present: `Assumption: Phone and Tablet repeat Desktop content`; no breakpoints: `Assumption: one breakpoint`; unknown page: `Assumption: page = Home`.
+1. **Read.** Print the tree, one indented line per node:
+   - `python3 -c 'import json,sys
+def w(n,d=0):
+ if isinstance(n,dict):
+  if "name" in n: print("  "*d+" | ".join(str(n.get(k,"")) for k in ("name","type","text","src"))); d+=1
+  for v in n.values(): w(v,d)
+ elif isinstance(n,list):
+  for v in n: w(v,d)
+w(json.load(open(sys.argv[1])))' FILE`
+   - No python: `jq -r '.. | objects | select(has("name")) | [.name,(.type//""),(.text//""),(.src//"")] | join(" | ")' FILE` (flat, so take parents from the JSON).
+   - Pasted list: use as is. Anything that is only a page or breakpoint (`Desktop`, `Tablet`, `Phone`) is not a layer.
+2. **Sections.** Fixed vocabulary only: Nav, Hero, Logos, Features, Pricing, Testimonials, FAQ, CTA, Contact, Footer, Other. Pick by a keyword in the text/name, else by content (`$` amounts = Pricing; headline + button at the top = Hero; last block with links = Footer). A top-level image with no parent joins the section named in its `src`/name, else the section just before it in reading order.
+3. **Names.** `<Section> <item n> <part>`, sentence case, parts only `headline`, `text`, `price`, `label`, `image`, `link`, `button`. Number repeated items 1.. in reading order; the first text in a section is `headline`, the second `text`. Never `Text 14`.
+4. **Variables.** Every text, number, image and link gets `<section><Item n><Part>` in camelCase, status `planned`. Type is one of text, number, image, link. A button is one layer (`Hero button`) with two variables, `heroButtonLabel` (text) and `heroButtonLink` (link). Prices are number only; `$` and separators stay fixed text. Typed copy is fine: add `TO-DO: <layer> holds typed <what>`.
+5. **Confidence (fixed rule).** high = the layer's own name, text or `src` states the role (`Button`, `$900`, `hero.jpg`); medium = role comes from parent, siblings or position; low = one weak clue; UNKNOWN = no name, text, src or children to go on (new name `UNKNOWN`).
+6. **Rules.** Max 3, each `<rule> (unverified; seen in <layer>)`, only if visible in the export (repeated cards share one structure, number-like text in price layers). None: `None`.
+7. **Test (dry run).** Buyer changes: change a price, swap an image, edit the headline. Each must resolve through the table to a layer and a variable. All three: `PASS (export only, not run in the tool)`; else `FAIL (export only): <change>: <blocking layer>`. Run once, no retry.
+8. **Assumptions.** Anything unclear: ONE line `Assumption: <what you assumed>`, then go on.
 
-## Output
-Write to the current folder:
-- `names-changed.md`: table `old name | new name | confidence`.
-- `brief.md` with these sections in order, none omitted:
-  - Pages: one line per page: `name: breakpoints found`. No layer tree.
-  - Names: list grouped by page, children indented under parent: `old -> new (confidence)`.
-  - Variables, Rules, Known gaps, Test result.
-  - Known gaps starts with `Assumption: layer export only, nothing renamed`, then edge-case assumptions, then TO-DOs, then `Question: what is <old name>?` for each UNKNOWN or low. Repeat the questions in your reply.
+## Output (`brief.md`, sections in this order, none omitted)
+- `## Pages`: `<page>: <breakpoints>`, from that page's own list, else the export's top-level list, else `Desktop`.
+- `## Layers`: table `layer | new name | variable | type | confidence`, grouped by page, in tree order, containers included (variable `-`).
+- `## Rules`, `## Known gaps`, `## Test`.
+- Known gaps: `Assumption: layer export only, nothing renamed`, `Assumption: Phone repeats Desktop content` (if breakpoints), other assumptions, TO-DOs, then `Question: what is <old name>?` per UNKNOWN or low. Repeat the questions in your reply.
 
-## Example (shortened)
+## Example (shortened; Frame 12 = Hero, Group 3 = Pricing, Image 5 = hero.jpg)
 ```
-## Pages: Home: Desktop, Phone
-## Names: Home
-  Hero headline (was Heading, high)
-  Pricing card 1 (was Frame 8, medium)
-    Pricing card 1 price (was Text 3, high)
-  UNKNOWN (was Group 3)
-## Variables: planned: heroHeadline (text), pricingCard1Price (number)
-## Rules: Pricing cards share one structure (unverified; seen in Frame 8, Frame 9)
-## Known gaps: Assumption: layer export only, nothing renamed
+## Pages
+Home: Desktop, Phone
+## Layers
+Home
+| Frame 12 | Hero | - | - | medium |
+| Text 14 | Hero headline | heroHeadline | text | medium |
+| Button | Hero button | heroButtonLabel, heroButtonLink | text, link | high |
+| Frame 9 | Pricing card 2 | - | - | medium |
+| Text 24 | Pricing card 2 price | pricingCard2Price | number | high |
+| Image 5 | Hero image | heroImage | image | high |
+## Rules
+Pricing cards share one structure (unverified; seen in Frame 8, Frame 9)
+## Known gaps
+Assumption: layer export only, nothing renamed
 Assumption: Phone repeats Desktop content
-TO-DO: Pricing card 1 price holds typed $900
-Question: what is Group 3?
-## Test result: FAIL (export only): swap an image: Group 3 unknown
+TO-DO: Pricing card 2 price holds typed $1,800
+## Test
+PASS (export only, not run in the tool)
 ```
