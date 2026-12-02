@@ -1,6 +1,6 @@
 ---
 name: skill-clash-check
-description: Finds rules in installed skills that pull in different directions and proposes which one wins. Use when pages look inconsistent after adding skills.
+description: "Finds rules in installed skills that pull in different directions and proposes which one wins. Use when pages look inconsistent after adding skills."
 ---
 
 # Skill clash check

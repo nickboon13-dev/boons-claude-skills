@@ -1,6 +1,6 @@
 ---
 name: taste-to-skill
-description: Interviews me about what my studio refuses and turns the answers into a short skill. Use when writing my own skill for the first time.
+description: "Interviews me about what my studio refuses and turns the answers into a short skill. Use when writing my own skill for the first time."
 ---
 
 # Taste to skill

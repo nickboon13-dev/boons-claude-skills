@@ -1,6 +1,6 @@
 ---
 name: template-brief
-description: Writes a template brief an AI can follow: clear names, editable variables, short true rules. Use when preparing a template for customers.
+description: "Writes a template brief an AI can follow: clear names, editable variables, short true rules. Use when preparing a template for customers."
 ---
 
 # Template brief

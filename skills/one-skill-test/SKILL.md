@@ -1,6 +1,6 @@
 ---
 name: one-skill-test
-description: Runs the 20-minute test on a single new skill: same page before and after, side by side. Use before installing the next skill.
+description: "Runs the 20-minute test on a single new skill: same page before and after, side by side. Use before installing the next skill."
 ---
 
 # One skill at a time

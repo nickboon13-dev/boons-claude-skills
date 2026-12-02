@@ -1,6 +1,6 @@
 ---
 name: ai-page-check
-description: Checks an AI-built page before a client sees it: awkward content, narrowest phone width, keyboard, screenshot loop. Use before handoff.
+description: "Checks an AI-built page before a client sees it: awkward content, narrowest phone width, keyboard, screenshot loop. Use before handoff."
 ---
 
 # AI page check

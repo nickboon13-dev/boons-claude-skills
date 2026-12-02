@@ -1,6 +1,6 @@
 ---
 name: motion-budget
-description: Applies an effect budget and motion tokens to a page so motion stays intentional. Use when adding animation to a page.
+description: "Applies an effect budget and motion tokens to a page so motion stays intentional. Use when adding animation to a page."
 ---
 
 # Motion budget

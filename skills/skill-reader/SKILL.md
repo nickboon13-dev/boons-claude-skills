@@ -1,6 +1,6 @@
 ---
 name: skill-reader
-description: Reads another skill file before I trust it, like a script from a stranger. Use before installing any public skill.
+description: "Reads another skill file before I trust it, like a script from a stranger. Use before installing any public skill."
 ---
 
 # Skill reader

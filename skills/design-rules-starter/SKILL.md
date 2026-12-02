@@ -1,6 +1,6 @@
 ---
 name: design-rules-starter
-description: Starts a short design rules file (tokens, components, three hard don'ts) so Claude builds pages that do not drift. Use when setting up a new site or a new Claude project.
+description: "Starts a short design rules file (tokens, components, three hard don'ts) so Claude builds pages that do not drift. Use when setting up a new site or a new Claude project."
 ---
 
 # Design rules starter
