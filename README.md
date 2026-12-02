@@ -7,13 +7,15 @@ Copy a folder from `skills/` into `~/.claude/skills/` (all projects) or `.claude
 
 | Skill | What it does |
 |---|---|
-| [`ai-page-check`](skills/ai-page-check/SKILL.md) | Checks an AI-built page before a client sees it: awkward content, narrowest phone width, keyboard, screenshot loop. Use before handoff. |
-| [`design-rules-starter`](skills/design-rules-starter/SKILL.md) | Starts a short design rules file (tokens, components, three hard don'ts) so Claude builds pages that do not drift. Use when setting up a new site or a new Claude project. |
-| [`motion-budget`](skills/motion-budget/SKILL.md) | Applies an effect budget and motion tokens to a page so motion stays intentional. Use when adding animation to a page. |
-| [`one-skill-test`](skills/one-skill-test/SKILL.md) | Runs the 20-minute test on a single new skill: same page before and after, side by side. Use before installing the next skill. |
-| [`skill-clash-check`](skills/skill-clash-check/SKILL.md) | Finds rules in installed skills that pull in different directions and proposes which one wins. Use when pages look inconsistent after adding skills. |
-| [`skill-reader`](skills/skill-reader/SKILL.md) | Reads another skill file before I trust it, like a script from a stranger. Use before installing any public skill. |
-| [`taste-to-skill`](skills/taste-to-skill/SKILL.md) | Interviews me about what my studio refuses and turns the answers into a short skill. Use when writing my own skill for the first time. |
-| [`template-brief`](skills/template-brief/SKILL.md) | Writes a template brief an AI can follow: clear names, editable variables, short true rules. Use when preparing a template for customers. |
+| [`ai-page-check`](skills/ai-page-check/SKILL.md) | Checks an AI-built page before a client sees it: awkward content, 360 px width, keyboard, fonts. |
+| [`design-rules-starter`](skills/design-rules-starter/SKILL.md) | Starts a short design rules file (never list, tokens, components); points to existing docs instead of copying them. |
+| [`motion-budget`](skills/motion-budget/SKILL.md) | Audits motion, sets one easing and an effect budget, outputs a plan table. |
+| [`one-skill-test`](skills/one-skill-test/SKILL.md) | Tests one new skill: same page before and after, side by side, keep or drop. |
+| [`skill-clash-check`](skills/skill-clash-check/SKILL.md) | Finds rules in installed skills that contradict each other and proposes who wins. |
+| [`skill-reader`](skills/skill-reader/SKILL.md) | Reads another skill and its scripts before you trust it; output is a hit table. |
+| [`taste-to-skill`](skills/taste-to-skill/SKILL.md) | Interviews you about what you refuse and writes one short skill from the answers. |
+| [`template-brief`](skills/template-brief/SKILL.md) | Writes a template brief an AI can follow (names, variables, verified rules). Needs layer access. |
+
+These are first versions, tested once each by a fresh Claude on a real case and rewritten from that feedback. Tell me what is missing.
 
 Read a skill before you install it. Each one is a single plain-text file.
