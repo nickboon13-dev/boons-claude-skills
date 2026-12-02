@@ -1,43 +1,46 @@
 ---
 name: template-brief
-description: "Writes a template brief an AI can follow: clearly named layers, editable variables, short true rules. Use when asked to prepare, document or clean up a Framer or similar template for customers or AI editing, e.g. 'write a brief for this template', 'rename the layers', 'make this editable by AI'. Needs layer access (Framer MCP) or a layer list. Do not use for writing site copy, or when there is no layer access and no layer list (not even names) will be supplied."
+description: "Turns a template's layer export into a short brief with proposed role names, planned variables and a few rules taken from the export, so a buyer or an AI can edit it. Use when asked to 'write a brief for this template', 'rename the layers', 'make this editable by AI', or when given a layer export or layer list of a Framer or similar template. Not for writing site copy, and not when no layer list or export is supplied: then ask for one and write nothing."
 ---
 
 # Template brief
 
-**Preconditions (decide in this order)**
-1. Framer MCP available: read layers, rename, create variables.
-2. No MCP, but I gave a layer list (any list of layer names, with or without type, parent, sample text): continue. Do not rename or create anything; only write the files. Every role you cannot infer is UNKNOWN. Add to Known gaps: `Assumption: no MCP, names only`.
-3. Neither: stop, write nothing, and ask me for a list with name, type, parent and sample text per layer.
-
-If I mention a problem (e.g. "prices are typed in layers") but name no layers, treat it as case 2 or 3 by what I supplied, and write the TO-DO with the placeholder `<layer not named>`.
+Input: a layer export (JSON) or any layer list. This skill only writes files; it never renames or creates anything in the design tool. State that all names and variables are proposals.
 
 ## Steps
-1. **Names.** Rename by role in sentence case: `Hero headline`, `Pricing card 1`. Never `Text 14`. Infer the role only from parent, position, type and text. If you cannot, the new name is UNKNOWN, confidence low. Never invent a role. Table: `old name | new name | confidence`. High = role clear from content and parent; medium = from position only; low = guessed or UNKNOWN. Without MCP the new names are proposals.
-2. **Variables.** Expose text, numbers and images as camelCase variables (`plan1Price`; prices as number). With MCP, create them. Without MCP, list them as `planned` in Variables. Copy typed straight into a layer: one Known gaps line per layer, `TO-DO: <layer> holds typed <what>`. Never state it as a rule.
-3. **Rules.** At most 8. Mark `verified` only if you checked it in the layers or MCP this session, else `unverified`. A rule that is false today goes to Known gaps, not Rules. If no rule remains, write `None` under Rules.
-4. **Test.** Pick 3 changes a buyer would make (add a page, change a price, swap an image).
-   - With MCP: a fresh subagent does them using only brief.md. Pass = zero guesses. Log each guess under `Guesses`, fix the brief, repeat at most 3 times.
-   - Without MCP: write per change what you would have to guess, run once, and stop. If any guess remains, report `Test: FAIL (no tools, 1 run)`.
-   Always state which test was run.
+1. **Read the layers.** Print every node as `name | type | text | src` (pages, breakpoints and images included):
+   - `jq -r '.. | objects | select(.name) | [.name, (.type // ""), (.text // ""), (.src // .image // "")] | @tsv' FILE`
+   - No jq: `python3 -c 'import json,sys;w=lambda n:(n.get("name") and print(n["name"],n.get("type",""),n.get("text",""),n.get("src",n.get("image","")),sep="\t"),[w(v) for v in n.values()]) if isinstance(n,dict) else [w(v) for v in n] if isinstance(n,list) else 0;w(json.load(open(sys.argv[1])))' FILE`
+   - A plain list pasted in chat: use it as is. Type `page` (or a top-level name) is a page, not a layer; `Desktop`/`Tablet`/`Phone` are breakpoints.
+2. **Names.** Pattern `<Section> <item n> <part>`, sentence case; parts are only `headline`, `text`, `price`, `label`, `image`, `link` (`Pricing card 1 price`, `Hero headline`). Number items 1.. in reading order. Never `Text 14`.
+   Confidence: high = own text or parent name states the role; medium = only children or position tell it; low = a guess. No basis at all = `UNKNOWN`.
+3. **Variables.** Every text, number and image layer gets `<sectionItem><Part>` in camelCase, marked `planned` (`plan1Price`, `heroHeadline`, `heroImage`). Prices are numbers only; the `$` and thousands separator stay as fixed text next to the variable (state this once). Typed copy is fine as input; list each such layer as `TO-DO: <layer> holds typed <what>`.
+4. **Rules.** Only rules you can point at in the export (same structure in repeated cards, number-like text in price layers), each as `<rule> (unverified; seen in <layer>)`. Max 5. None found: write `None`.
+5. **Test (dry run on the export).** Take 3 buyer changes: change a price, swap an image, edit the headline. For each, name the layer and variable that would change. `Test: PASS (export only, not run in the tool)` if all 3 resolve to a named layer with a variable; otherwise `Test: FAIL (export only)` and list the blocking layer. Run once, no retry.
+6. **Edge cases.** One line each under Known gaps, then go on: no layer names: `Assumption: names invented from text`; breakpoints present: `Assumption: Phone and Tablet repeat Desktop content`; no breakpoints: `Assumption: one breakpoint`; unknown page: `Assumption: page = Home`.
 
 ## Output
-Write to the current folder (or the folder I name), even if nothing was renamed.
-- `brief.md`, sections in this order, none omitted: Pages (list, or `unknown: no layer access`), Names, Variables, Rules, Known gaps, Guesses (`None` if empty), Test result.
-- `names-changed.md`: the step 1 table.
-- Every UNKNOWN: add a line under Known gaps `Question: what is <old name>?` and repeat the questions in your reply so a non-interactive run still surfaces them.
+Write to the current folder:
+- `names-changed.md`: table `old name | new name | confidence`.
+- `brief.md` with these sections in order, none omitted:
+  - Pages: one line per page: `name: breakpoints found`. No layer tree.
+  - Names: list grouped by page, children indented under parent: `old -> new (confidence)`.
+  - Variables, Rules, Known gaps, Test result.
+  - Known gaps starts with `Assumption: layer export only, nothing renamed`, then edge-case assumptions, then TO-DOs, then `Question: what is <old name>?` for each UNKNOWN or low. Repeat the questions in your reply.
 
-A template with typed copy and no variables is in scope: list the typed copy as TO-DOs.
-
-## Example (names only, no MCP; shortened)
+## Example (shortened)
 ```
-## Pages: Home, Pricing
-## Names: Hero headline, Pricing card 1, UNKNOWN (was "Frame 9")
-## Variables: planned: heroHeadline (text), plan1Price (number)
-## Rules: Prices come from variables (unverified).
-## Known gaps: Assumption: no MCP, names only
-TO-DO: Pricing card 1 holds typed price
-Question: what is Frame 9?
-## Guesses: None
-## Test result: FAIL (no tools, 1 run): Frame 9 role unknown
+## Pages: Home: Desktop, Phone
+## Names: Home
+  Hero headline (was Heading, high)
+  Pricing card 1 (was Frame 8, medium)
+    Pricing card 1 price (was Text 3, high)
+  UNKNOWN (was Group 3)
+## Variables: planned: heroHeadline (text), pricingCard1Price (number)
+## Rules: Pricing cards share one structure (unverified; seen in Frame 8, Frame 9)
+## Known gaps: Assumption: layer export only, nothing renamed
+Assumption: Phone repeats Desktop content
+TO-DO: Pricing card 1 price holds typed $900
+Question: what is Group 3?
+## Test result: FAIL (export only): swap an image: Group 3 unknown
 ```
