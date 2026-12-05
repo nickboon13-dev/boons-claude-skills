@@ -39,7 +39,7 @@ A skill is instructions that Claude follows, some of them run shell commands. Re
 
 ## Status
 
-First versions, maintained by one person. Each skill was tested with Claude on a small self-made test site and rewritten after that feedback; they have not been tested widely. Issues and suggestions are welcome in the [issue tracker](https://github.com/nickboon13-dev/boons-claude-skills/issues).
+First versions, maintained by one person. Each skill was tested with Claude on a small self-made test site and rewritten after that feedback; they have not been tested widely. See [CONTRIBUTING.md](CONTRIBUTING.md); issues and suggestions are welcome in the [issue tracker](https://github.com/nickboon13-dev/boons-claude-skills/issues).
 
 ## Licence
 
