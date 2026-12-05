@@ -21,7 +21,7 @@ w(json.load(open(sys.argv[1])))' FILE`
 2. **Sections.** Fixed vocabulary only: Nav, Hero, Logos, Features, Pricing, Testimonials, FAQ, CTA, Contact, Footer, Other. Pick by a keyword in the text/name, else by content (`$` amounts = Pricing; headline + button at the top = Hero; last block with links = Footer). A top-level image with no parent joins the section named in its `src`/name, else the section just before it in reading order.
 3. **Names.** `<Section> <item n> <part>`, sentence case, parts only `headline`, `text`, `price`, `label`, `image`, `link`, `button`. Number repeated items 1.. in reading order; the first text in a section is `headline`, the second `text`. Never `Text 14`.
 4. **Variables.** Every text, number, image and link gets `<section><Item n><Part>` in camelCase, status `planned`. Type is one of text, number, image, link. A button is one layer (`Hero button`) with two variables, `heroButtonLabel` (text) and `heroButtonLink` (link). Prices are number only; `$` and separators stay fixed text. Typed copy is fine: add `TO-DO: <layer> holds typed <what>`.
-5. **Confidence (fixed rule).** high = the layer's own name, text or `src` states the role (`Button`, `$900`, `hero.jpg`); medium = role comes from parent, siblings or position; low = one weak clue; UNKNOWN = no name, text, src or children to go on (new name `UNKNOWN`).
+5. **Confidence (fixed rule).** high = the layer's own name, text or `src` states the role (`Button`, `USD 900`, `hero.jpg`); medium = role comes from parent, siblings or position; low = one weak clue; UNKNOWN = no name, text, src or children to go on (new name `UNKNOWN`).
 6. **Rules.** Max 3, each `<rule> (unverified; seen in <layer>)`, only if visible in the export (repeated cards share one structure, number-like text in price layers). None: `None`.
 7. **Test (dry run).** Buyer changes: change a price, swap an image, edit the headline. Each must resolve through the table to a layer and a variable. All three: `PASS (export only, not run in the tool)`; else `FAIL (export only): <change>: <blocking layer>`. Run once, no retry.
 8. **Assumptions.** Anything unclear: ONE line `Assumption: <what you assumed>`, then go on.
@@ -49,7 +49,7 @@ Pricing cards share one structure (unverified; seen in Frame 8, Frame 9)
 ## Known gaps
 Assumption: layer export only, nothing renamed
 Assumption: Phone repeats Desktop content
-TO-DO: Pricing card 2 price holds typed $1,800
+TO-DO: Pricing card 2 price holds typed USD 1,800
 ## Test
 PASS (export only, not run in the tool)
 ```
