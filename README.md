@@ -35,7 +35,7 @@ Start a new Claude Code session so it loads the skill. You can then ask for the 
 
 ## Read before you install
 
-A skill is instructions that Claude follows, some of them run shell commands. Read a skill before you use it; each one here is one short file. `skill-reader` (above) does that reading for any skill you download.
+A skill is instructions that Claude follows, some of them run shell commands. Read a skill before you use it; each one here is one short file. `skill-reader` (above) does that reading for any skill you download; [`examples/`](examples/README.md) has a small fixture skill with risky lines and the output a correct run should give, so you can see it work before you trust it.
 
 ## Status
 
